@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% set section = 'catalog' %}
+{% block title %}Catálogo de produtos · CatalogBatcher{% endblock %}
+{% block content %}
+<section class="intro">
+  <div class="heading-row">
+    <h1>Catálogo de produtos</h1>
+    <div class="row-actions">
+      <a class="button secondary" href="{{ url_for('export_catalog') }}">Exportar CSV</a>
+      <a class="button" href="{{ url_for('new_product') }}">Cadastrar produto</a>
+    </div>
+  </div>
+  <form action="{{ url_for('catalog') }}" class="upload" method="get">
+    <div class="file-field">
+      <label for="query">Buscar por nome ou SKU</label>
+      <input type="search" id="query" name="q" value="{{ query }}" maxlength="200">
+    </div>
+    <button>Buscar</button>
+    {% if query %}<a class="button secondary" href="{{ url_for('catalog') }}">Limpar busca</a>{% endif %}
+  </form>
+</section>
+{% if error %}
+<section class="panel errors" role="alert"><p>{{ error }}</p><p><a href="{{ url_for('catalog') }}">Voltar ao catálogo</a></p></section>
+{% else %}
+{% if notice %}<section class="panel success" role="status"><p>{{ notice }}</p></section>{% endif %}
+<section class="panel" aria-label="Produtos cadastrados">
+  {% if products %}
+  <p>{{ count }} {{ 'produto' if count == 1 else 'produtos' }}{% if query %} na busca{% endif %}</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th scope="col">SKU</th><th scope="col">Nome</th><th scope="col" class="number">Preço</th><th scope="col" class="number">Estoque</th><th scope="col">Ações</th></tr></thead>
+    <tbody>
+    {% for product in products %}
+    <tr>
+      <th scope="row"><code>{{ product.sku }}</code></th><td>{{ product.name }}</td>
+      <td class="number">{{ product.display_price }}</td><td class="number">{{ product.stock }}</td>
+      <td><div class="row-actions">
+        <a href="{{ url_for('edit_product').include_query_params(key=product.sku_key) }}" aria-label="Editar {{ product.sku }}">Editar</a>
+        <a class="danger-text" href="{{ url_for('confirm_delete').include_query_params(key=product.sku_key) }}" aria-label="Excluir {{ product.sku }}">Excluir</a>
+      </div></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% set page_url = url_for('catalog') %}
+  {% set page_query = {'q': query} %}
+  {% include "pagination.html" %}
+  {% elif query %}
+  <p>Nenhum produto encontrado para “{{ query }}”.</p>
+  {% else %}
+  <p>O catálogo está vazio. <a href="{{ url_for('home') }}">Importe um CSV</a> ou cadastre o primeiro produto.</p>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}CatalogBatcher{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap bar">
+      <a class="brand" href="{{ url_for('home') }}"><span class="mark" aria-hidden="true"><span></span></span>CatalogBatcher</a>
+      <nav aria-label="Navegação principal">
+        <a href="{{ url_for('home') }}"{% if section == 'import' %} aria-current="page"{% endif %}>Importar CSV</a>
+        <a href="{{ url_for('catalog') }}"{% if section == 'catalog' %} aria-current="page"{% endif %}>Catálogo</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">{% block content %}{% endblock %}</main>
+</body>
+</html>

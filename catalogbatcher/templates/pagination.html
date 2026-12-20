@@ -1,0 +1,7 @@
+{% if pages > 1 %}
+<nav class="pagination" aria-label="Paginação">
+  {% if current > 1 %}<a href="{{ page_url.include_query_params(p=current-1, **page_query) }}">Anterior</a>{% endif %}
+  <span>Página {{ current }} de {{ pages }}</span>
+  {% if current < pages %}<a href="{{ page_url.include_query_params(p=current+1, **page_query) }}">Próxima</a>{% endif %}
+</nav>
+{% endif %}

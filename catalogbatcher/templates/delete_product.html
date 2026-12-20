@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% set section = 'catalog' %}
+{% block title %}Excluir produto · CatalogBatcher{% endblock %}
+{% block content %}
+<section class="intro">
+  <h1>Excluir produto</h1>
+  <p>Confirma a exclusão de <strong>{{ product.name }}</strong> (SKU <code>{{ product.sku }}</code>) do catálogo?</p>
+</section>
+<section class="panel">
+  <form method="post" action="{{ url_for('delete_product') }}" class="actions">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="key" value="{{ product.sku_key }}">
+    <input type="hidden" name="revision" value="{{ revision }}">
+    <a href="{{ url_for('catalog') }}">Cancelar</a>
+    <button class="danger">Excluir produto</button>
+  </form>
+</section>
+{% endblock %}
