@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CatalogBatcher · Importação de produtos</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}">
+</head>
+<body>
+  <header class="topbar"><div class="wrap brand"><span class="mark" aria-hidden="true"><span></span></span>CatalogBatcher</div></header>
+  <main class="wrap">
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">Importar produtos</h1>
+      <p>Envie um CSV, confira a prévia e confirme a gravação no cadastro.</p>
+      <form class="upload" action="/preview" method="post" enctype="multipart/form-data">
+        <div class="file-field">
+          <label for="file">Arquivo CSV</label>
+          <input id="file" name="file" type="file" accept=".csv,text/csv" required aria-describedby="format">
+        </div>
+        <button type="submit">Validar arquivo</button>
+      </form>
+      <div class="file-help" id="format"><span>Até 1 MiB · UTF-8 · até 2.000 produtos</span><a href="{{ url_for('example') }}">Baixar CSV de exemplo</a></div>
+    </section>
+
+    {% if issues %}
+    <section class="panel errors" role="alert" aria-labelledby="errors-title">
+      <h2 id="errors-title">Lote não importado</h2>
+      <p>Nenhum produto deste lote foi gravado.</p>
+      <div class="table-scroll"><table>
+        <thead><tr><th scope="col">Linha</th><th scope="col">Campo</th><th scope="col">Motivo</th></tr></thead>
+        <tbody>{% for issue in issues %}<tr><td>{{ issue.line if issue.line is not none else '—' }}</td><td>{{ issue.field }}</td><td>{{ issue.message }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </section>
+    {% endif %}
+
+    {% if token %}
+    <section class="panel" aria-labelledby="preview-title">
+      <div class="heading-row">
+        <div><h2 id="preview-title">Prévia da importação</h2><p class="filename">{{ filename }}</p></div>
+        <span class="count">{{ total }} {% if total == 1 %}produto válido{% else %}produtos válidos{% endif %}</span>
+      </div>
+      <div class="table-scroll"><table>
+        <thead><tr><th scope="col">Linha</th><th scope="col">SKU</th><th scope="col">Nome</th><th scope="col" class="number">Preço</th><th scope="col" class="number">Estoque</th></tr></thead>
+        <tbody>{% for product in products %}<tr><td>{{ product.line }}</td><td><code>{{ product.sku }}</code></td><td>{{ product.name }}</td><td class="number">{{ product.display_price }}</td><td class="number">{{ product.stock }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+      {% if total > products|length %}<p class="note">Mostrando os primeiros {{ products|length }} de {{ total }} produtos validados.</p>{% endif %}
+      <div class="actions">
+        <form action="/cancel" method="post"><input type="hidden" name="token" value="{{ token }}"><button class="secondary" type="submit">Cancelar</button></form>
+        <form action="/import" method="post"><input type="hidden" name="token" value="{{ token }}"><button type="submit">Confirmar importação</button></form>
+      </div>
+    </section>
+    {% endif %}
+
+    {% if imported %}
+    <section class="panel success" role="status" aria-labelledby="success-title">
+      <h2 id="success-title">Importação concluída</h2>
+      <p>{{ imported }} {% if imported == 1 %}produto foi gravado{% else %}produtos foram gravados{% endif %} no cadastro.</p>
+    </section>
+    {% endif %}
+  </main>
+</body>
+</html>
