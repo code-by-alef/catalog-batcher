@@ -6,6 +6,10 @@
 
 O CatalogBatcher mantém um catálogo de produtos em SQLite por uma página web local. Uma papelaria pode importar sua planilha inicial, atualizar preços e estoque ao longo do dia e exportar o cadastro atualizado para uma planilha.
 
+### Como usar no Windows
+
+Baixe e extraia o ZIP do CatalogBatcher em [Releases](https://github.com/code-by-alef/catalog-batcher/releases) ou use uma cópia do repositório. Mantenha o lançador junto aos demais arquivos extraídos.
+
 1. No Windows, abra [CatalogBatcher.bat](CatalogBatcher.bat). É preciso ter Python 3.11 ou mais recente. Na primeira execução, o lançador usa a internet para instalar as dependências em `.venv/launcher`.
 2. Selecione um CSV e clique em **Validar arquivo**. Você pode baixar um [CSV de exemplo](examples/products.csv) pela própria página.
 3. Na prévia, use **Editar** para corrigir uma linha ou **Retirar** para deixá-la fora da importação. Cada mensagem identifica o campo e o motivo. Depois de resolver as pendências, clique em **Confirmar importação** para gravar as linhas restantes.
@@ -46,6 +50,10 @@ No Windows, `CatalogBatcher.bat --check` testa a inicialização com um SQLite t
 
 CatalogBatcher manages a SQLite product catalog through a local web page. A stationery shop can import its initial spreadsheet, maintain prices and stock, and export the updated catalog. The interface is in Brazilian Portuguese.
 
+### Getting started on Windows
+
+Download and extract the CatalogBatcher ZIP from [Releases](https://github.com/code-by-alef/catalog-batcher/releases) or use a copy of the repository. Keep the launcher alongside the other extracted files.
+
 1. On Windows, open [CatalogBatcher.bat](CatalogBatcher.bat). Python 3.11 or later is required. The launcher uses an internet connection on its first run to install dependencies in `.venv/launcher`.
 2. Choose a CSV file and select **Validar arquivo**. An [example CSV](examples/products.csv) is available on the page.
 3. In the preview, select **Editar** to fix a row or **Retirar** to leave it out of the import. Each message identifies the field and reason. After resolving the issues, select **Confirmar importação** to save the remaining rows.
@@ -81,3 +89,7 @@ python -m catalogbatcher.launcher
 ```
 
 On Windows, run `CatalogBatcher.bat --check` to test startup with a temporary SQLite database.
+
+## Licença / License
+
+[MIT](LICENSE) · [Changelog](CHANGELOG.md) · [Security policy](SECURITY.md)
