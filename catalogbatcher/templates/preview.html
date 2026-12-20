@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% set section = 'import' %}
+{% block title %}Prévia da importação · CatalogBatcher{% endblock %}
+{% block content %}
+<section class="intro">
+  <h1>Prévia da importação</h1>
+  <p class="filename">{{ filename }}</p>
+  {% if pending %}
+  <p role="status"><strong>{{ pending }} {{ 'linha com pendências' if pending == 1 else 'linhas com pendências' }}.</strong> Edite ou retire essas linhas para confirmar o lote.</p>
+  {% elif total %}
+  <p role="status">{{ total }} {{ 'produto pronto' if total == 1 else 'produtos prontos' }} para importar.</p>
+  {% endif %}
+</section>
+
+{% if notices %}
+<section class="panel errors" role="alert">
+  {% for issue in notices %}<p>{{ issue.message }}</p>{% endfor %}
+  <p><a href="{{ url_for('view_preview', token=token) }}">Revalidar prévia</a></p>
+</section>
+{% endif %}
+
+<section class="panel" aria-label="Linhas do CSV">
+  {% if rows %}
+  <div class="table-scroll preview-table"><table>
+    <thead><tr><th scope="col">Linha</th><th scope="col">SKU</th><th scope="col">Nome</th><th scope="col" class="number">Preço</th><th scope="col" class="number">Estoque</th><th scope="col">Ações</th></tr></thead>
+    <tbody>
+    {% for line, row, issues in rows %}
+    <tr{% if issues %} class="row-with-issues"{% endif %}>
+      <th scope="row">{{ line }}</th>
+      <td><code>{{ row.fields.sku | truncate(90, true) }}</code></td>
+      <td>{{ row.fields.name | truncate(210, true) }}</td>
+      <td class="number">{{ row.fields.price | truncate(26, true) }}</td>
+      <td class="number">{{ row.fields.stock | truncate(23, true) }}</td>
+      <td><div class="row-actions">
+        <a href="{{ url_for('edit_row', token=token, line=line) }}" aria-label="Editar linha {{ line }}">Editar</a>
+        <form method="post" action="{{ url_for('remove_row', token=token, line=line) }}">
+          <button class="quiet danger-text" aria-label="Retirar linha {{ line }}">Retirar</button>
+        </form>
+      </div></td>
+    </tr>
+    {% if issues %}
+    <tr class="row-issues"><td colspan="6"><ul>
+      {% for issue in issues %}<li><strong>{{ issue.field }}</strong> · {{ issue.message }}</li>{% endfor %}
+    </ul></td></tr>
+    {% endif %}
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% set page_url = url_for('view_preview', token=token) %}
+  {% set page_query = {} %}
+  {% include "pagination.html" %}
+  {% else %}
+  <p>Nenhuma linha restante. Cancele a prévia para enviar outro CSV.</p>
+  {% endif %}
+  <div class="actions">
+    <form action="{{ url_for('cancel') }}" method="post"><input type="hidden" name="token" value="{{ token }}"><button class="secondary">Cancelar prévia</button></form>
+    <form action="{{ url_for('import_batch') }}" method="post"><input type="hidden" name="token" value="{{ token }}"><button{% if not ready %} disabled{% endif %}>Confirmar importação</button></form>
+  </div>
+</section>
+{% endblock %}

@@ -17,7 +17,7 @@ def run(*, check: bool) -> int:
         listener.bind(("127.0.0.1", 0))
         port = listener.getsockname()[1]
         address = f"http://127.0.0.1:{port}/"
-        server = uvicorn.Server(uvicorn.Config("catalogbatcher.app:app", host="127.0.0.1", port=port))
+        server = uvicorn.Server(uvicorn.Config("catalogbatcher.app:app", host="127.0.0.1", port=port, access_log=False))
 
         def on_start() -> None:
             nonlocal passed

@@ -1,14 +1,7 @@
-<!doctype html>
-<html lang="pt-BR">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CatalogBatcher · Importação de produtos</title>
-  <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}">
-</head>
-<body>
-  <header class="topbar"><div class="wrap brand"><span class="mark" aria-hidden="true"><span></span></span>CatalogBatcher</div></header>
-  <main class="wrap">
+{% extends "base.html" %}
+{% set section = 'import' %}
+{% block title %}Importar produtos · CatalogBatcher{% endblock %}
+{% block content %}
     <section class="intro" aria-labelledby="title">
       <h1 id="title">Importar produtos</h1>
       <p>Envie um CSV, confira a prévia e confirme a gravação no cadastro.</p>
@@ -33,30 +26,11 @@
     </section>
     {% endif %}
 
-    {% if token %}
-    <section class="panel" aria-labelledby="preview-title">
-      <div class="heading-row">
-        <div><h2 id="preview-title">Prévia da importação</h2><p class="filename">{{ filename }}</p></div>
-        <span class="count">{{ total }} {% if total == 1 %}produto válido{% else %}produtos válidos{% endif %}</span>
-      </div>
-      <div class="table-scroll"><table>
-        <thead><tr><th scope="col">Linha</th><th scope="col">SKU</th><th scope="col">Nome</th><th scope="col" class="number">Preço</th><th scope="col" class="number">Estoque</th></tr></thead>
-        <tbody>{% for product in products %}<tr><td>{{ product.line }}</td><td><code>{{ product.sku }}</code></td><td>{{ product.name }}</td><td class="number">{{ product.display_price }}</td><td class="number">{{ product.stock }}</td></tr>{% endfor %}</tbody>
-      </table></div>
-      {% if total > products|length %}<p class="note">Mostrando os primeiros {{ products|length }} de {{ total }} produtos validados.</p>{% endif %}
-      <div class="actions">
-        <form action="/cancel" method="post"><input type="hidden" name="token" value="{{ token }}"><button class="secondary" type="submit">Cancelar</button></form>
-        <form action="/import" method="post"><input type="hidden" name="token" value="{{ token }}"><button type="submit">Confirmar importação</button></form>
-      </div>
-    </section>
-    {% endif %}
-
     {% if imported %}
     <section class="panel success" role="status" aria-labelledby="success-title">
       <h2 id="success-title">Importação concluída</h2>
       <p>{{ imported }} {% if imported == 1 %}produto foi gravado{% else %}produtos foram gravados{% endif %} no cadastro.</p>
+      <p><a href="{{ url_for('catalog') }}">Abrir catálogo</a></p>
     </section>
     {% endif %}
-  </main>
-</body>
-</html>
+{% endblock %}

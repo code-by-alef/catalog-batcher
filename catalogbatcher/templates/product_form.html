@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% set section = 'catalog' if csrf else 'import' %}
+{% block title %}{{ title }} · CatalogBatcher{% endblock %}
+{% block content %}
+<section class="intro">
+  <h1>{{ title }}</h1>
+  {% if not csrf %}<p>As alterações ficam na prévia até você confirmar o lote.</p>{% endif %}
+</section>
+<section class="panel form-panel">
+  {% if issues %}<ul class="field-errors" role="alert">
+    {% for issue in issues %}<li><strong>{{ issue.field }}</strong> · {{ issue.message }}</li>{% endfor %}
+  </ul>{% endif %}
+  {% if extra %}<p>Campos excedentes do CSV que serão descartados ao salvar a linha</p>
+  <ul>{% for value in extra[:8] %}<li>{{ value | truncate(160, true) }}</li>{% endfor %}
+    {% if extra | length > 8 %}<li>Mais {{ (extra | length) - 8 }} campos</li>{% endif %}
+  </ul>{% endif %}
+  <form method="post" action="{{ action }}">
+    {% if csrf %}<input type="hidden" name="csrf" value="{{ csrf }}">{% endif %}
+    {% if key %}<input type="hidden" name="key" value="{{ key }}"><input type="hidden" name="revision" value="{{ revision }}">{% endif %}
+    <div class="product-fields">
+      <div><label for="sku">SKU</label><input id="sku" name="sku" value="{{ fields.sku }}" maxlength="80" required></div>
+      <div><label for="name">Nome</label><textarea id="name" name="name" rows="2" maxlength="200" required>{{ fields.name }}</textarea></div>
+      <div><label for="price">Preço</label><input id="price" name="price" value="{{ fields.price }}" inputmode="decimal" aria-describedby="price-help" required><small id="price-help">Use ponto decimal, como 19.90.</small></div>
+      <div><label for="stock">Estoque</label><input id="stock" name="stock" value="{{ fields.stock }}" inputmode="numeric" required></div>
+    </div>
+    <div class="actions"><a href="{{ back }}">Voltar</a><button>{{ submit }}</button></div>
+  </form>
+</section>
+{% endblock %}
